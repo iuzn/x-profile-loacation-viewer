@@ -1,7 +1,1 @@
 @import '@/styles/globals.scss';
-
-body {
-  width: 420px;
-  height: 600px;
-  overflow: hidden;
-}

@@ -1,16 +1,15 @@
 import Layout from '@/components/layout/Layout';
 import Main from '@/components/views/Main';
 import RootLayout from '@/components/layout/RootLayout';
-import { VisibilityProvider } from '@/context/VisibilityContext';
 
+// This file is no longer used - injected UI has been removed
+// Kept for reference only
 export default function App() {
   return (
-    <VisibilityProvider>
-      <RootLayout>
-        <Layout>
-          <Main />
-        </Layout>
-      </RootLayout>
-    </VisibilityProvider>
+    <RootLayout>
+      <Layout>
+        <Main />
+      </Layout>
+    </RootLayout>
   );
 }

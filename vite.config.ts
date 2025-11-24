@@ -6,7 +6,7 @@ import customDynamicImport from './utils/plugins/custom-dynamic-import';
 import addHmr from './utils/plugins/add-hmr';
 import watchRebuild from './utils/plugins/watch-rebuild';
 import inlineVitePreloadScript from './utils/plugins/inline-vite-preload-script';
- 
+
 const rootDir = resolve(__dirname);
 const srcDir = resolve(rootDir, 'src');
 const pagesDir = resolve(srcDir, 'pages');
@@ -49,12 +49,20 @@ export default defineConfig({
     rollupOptions: {
       input: {
         background: resolve(pagesDir, 'background', 'index.ts'),
-        contentUI: resolve(pagesDir, 'content', 'ui', 'index.ts'),
         popup: resolve(pagesDir, 'popup', 'index.html'),
+        contentUI: resolve(pagesDir, 'content', 'ui', 'index.ts'), // Required for location viewer
         contentStyle: resolve(pagesDir, 'content', 'style.scss'),
+        // Bundled separately and injected via chrome.runtime.getURL
+        pageScript: resolve(pagesDir, 'content', 'pageScript.ts'),
       },
       output: {
-        entryFileNames: 'src/pages/[name]/index.js',
+        entryFileNames: (chunkInfo) => {
+          // Keep the page script at the exact path the injector and manifest expect
+          if (chunkInfo.name === 'pageScript') {
+            return 'src/pages/content/pageScript.js';
+          }
+          return 'src/pages/[name]/index.js';
+        },
         chunkFileNames: isDev
           ? 'assets/js/[name].js'
           : 'assets/js/[name].[hash].js',
@@ -70,7 +78,7 @@ export default defineConfig({
 
       external: [],
     },
-  }, 
+  },
 });
 
 function getCacheInvalidationKey() {

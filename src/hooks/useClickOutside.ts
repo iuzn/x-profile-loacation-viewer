@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 
 /**
- * Click outside hook'u - Extension'ın root elementinin dışına tıklandığında kapatır
- * Sadece content UI için çalışır, popup için çalışmaz
+ * Click outside hook - Closes when clicking outside the extension's root element
+ * Only works for content UI, does not work for popup
  */
 export function useClickOutside(
   isPopup: boolean,
@@ -16,13 +16,13 @@ export function useClickOutside(
     const handleClickOutside = (event: MouseEvent) => {
       if (event.button !== 0) return;
 
-      // Extension'ın root elementini bul
+      // Find extension's root element
       const extensionRoot = document.getElementById(
         extensionId + '-content-view-root',
       );
       if (!extensionRoot || !isRootVisible) return;
 
-      // Extension root'unun dışına tıklandıysa kapat
+      // Close if clicked outside extension root
       if (!extensionRoot.contains(event.target as Node)) {
         toggleRootVisibility();
       }

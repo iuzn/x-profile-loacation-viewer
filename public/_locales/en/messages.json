@@ -1,8 +1,8 @@
 {
   "extensionDescription": {
-    "message": "Extension Boilerplate"
+    "message": "Show country flags next to usernames on X (Twitter), with smart throttling and hover/visible-only processing."
   },
   "extensionName": {
-    "message": "Extension Boilerplate"
+    "message": "X Profile Country Viewer"
   }
 }

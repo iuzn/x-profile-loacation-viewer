@@ -5,72 +5,54 @@ import 'webextension-polyfill';
 reloadOnUpdate('pages/background');
 reloadOnUpdate('pages/content/style.scss');
 
-// Function to check if current tab is a new tab
-function isNewTab(url: string | undefined): boolean {
-  if (!url) return true;
-  const storeRegexPatterns = [
-    /^about:newtab$/,
-    /^chrome:\/\/newtab\//,
-    /^https:\/\/[^/]*chromewebstore\.google\.com/,
-    /^https:\/\/chrome\.google\.com\/.*webstore/,
-    /^chrome:\/\/extensions\//,
-  ];
-  return storeRegexPatterns.some((pattern) => pattern.test(url));
+const SUPPORTED_HOSTS = [
+  /^https:\/\/(?:[\w-]+\.)?x\.com(?:\/|$)/i,
+  /^https:\/\/(?:[\w-]+\.)?twitter\.com(?:\/|$)/i,
+];
+
+// Popup is always enabled via manifest - no dynamic setup needed
+
+function isSupportedUrl(url?: string | null) {
+  if (!url) return false;
+  return SUPPORTED_HOSTS.some((pattern) => pattern.test(url));
 }
 
-// Function to setup popup for a tab
-async function setupPopupForTab(tabId: number, url: string | undefined) {
-  const isCurrentTabNewTab = isNewTab(url);
+// Notify content scripts about SPA route changes
+async function notifyRouteChange(
+  tabId: number,
+  url: string,
+  method: 'historyStateUpdated' | 'tabUpdated',
+) {
+  if (!isSupportedUrl(url)) return;
 
-  await chrome.action.setPopup({
-    tabId,
-    popup: isCurrentTabNewTab ? 'src/pages/popup/index.html' : '',
-  });
-}
-
-// Function to handle browser action click
-chrome.action.onClicked.addListener(async () => {
   try {
-    const [tab] = await chrome.tabs.query({
-      active: true,
-      currentWindow: true,
+    await chrome.tabs.sendMessage(tabId, {
+      message: 'route_changed',
+      url,
+      method,
+      timestamp: Date.now(),
     });
-
-    if (!tab?.id) {
-      console.error('No active tab found');
-      return;
-    }
-
-    const isCurrentTabNewTab = isNewTab(tab.url);
-
-    if (isCurrentTabNewTab) {
-      // New tab'de popup'ı aç
-      await chrome.action.openPopup();
-    } else {
-      // Normal tab'de inject edilmiş extension'ı aç/gizle
-      await chrome.tabs.sendMessage(tab.id, {
-        message: 'browser_action_clicked',
-      });
-    }
   } catch (error) {
-    console.error('Error in browser action:', error);
+    // Content script might not be injected yet; ignore
   }
-});
+}
 
-// Tab değişikliklerini dinle ve popup'ı ayarla
-chrome.tabs.onActivated.addListener(async (activeInfo) => {
-  try {
-    const tab = await chrome.tabs.get(activeInfo.tabId);
-    await setupPopupForTab(tab.id!, tab.url);
-  } catch (error) {
-    console.error('Error setting up popup for activated tab:', error);
-  }
-});
+// Browser action click handler removed - popup is handled by manifest default_popup
+// No need for dynamic popup setup or injected UI toggle
 
+// Listen for tab URL changes (for location viewer)
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
-  if (changeInfo.status === 'complete' || changeInfo.url) {
-    await setupPopupForTab(tabId, tab.url);
+  if (changeInfo.url && tab.url) {
+    void notifyRouteChange(tabId, changeInfo.url, 'tabUpdated');
   }
 });
+
+// Detect SPA navigations (pushState/replaceState)
+chrome.webNavigation.onHistoryStateUpdated.addListener((details) => {
+  if (details.tabId >= 0 && details.url) {
+    void notifyRouteChange(details.tabId, details.url, 'historyStateUpdated');
+  }
+});
+
 
 export {};

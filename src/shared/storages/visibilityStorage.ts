@@ -8,7 +8,7 @@ type VisibilityStorage = BaseStorage<boolean> & {
   toggle: () => Promise<void>;
 };
 
-const storage = createStorage<boolean>('visibility-storage-key', false, {
+const storage = createStorage<boolean>('visibility-storage-key', true, {
   storageType: StorageType.Local,
   liveUpdate: true,
 });

@@ -8,18 +8,18 @@ const packageJson = JSON.parse(fs.readFileSync('./package.json', 'utf8'));
 const manifest = {
   manifest_version: 3,
   default_locale: 'en',
- 
+
   name: '__MSG_extensionName__',
   version: packageJson.version,
   description: '__MSG_extensionDescription__',
-  //Update permissions when needed
-  permissions: ['storage'],
+  // Update permissions when needed
+  permissions: ['storage', 'activeTab', 'tabs', 'webNavigation'],
   background: {
     service_worker: 'src/pages/background/index.js',
     type: 'module',
   },
   action: {
-    default_title: 'Extension Boilerplate',
+    default_title: 'X Profile Country Viewer',
     default_icon: 'icon-48.png',
     default_popup: 'src/pages/popup/index.html',
   },
@@ -31,7 +31,12 @@ const manifest = {
   },
   content_scripts: [
     {
-      matches: ['http://*/*', 'https://*/*', '<all_urls>'],
+      matches: [
+        'https://x.com/*',
+        'https://*.x.com/*',
+        'https://twitter.com/*',
+        'https://*.twitter.com/*',
+      ],
       js: ['src/pages/contentUI/index.js'],
       run_at: 'document_end',
     },
@@ -42,6 +47,7 @@ const manifest = {
       resources: [
         'assets/js/*.js',
         'assets/css/*.css',
+        'src/pages/content/pageScript.js',
         'icon-16.png',
         'icon-32.png',
         'icon-48.png',

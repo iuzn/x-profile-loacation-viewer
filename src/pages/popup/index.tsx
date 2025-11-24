@@ -1,6 +1,8 @@
 import './index.css';
-import App from '@/pages/content/ui/app';
 import { createRoot } from 'react-dom/client';
+import Main from '@/components/views/Main';
+import Layout from '@/components/layout/Layout';
+import RootLayout from '@/components/layout/RootLayout';
 
 const init = () => {
   const appContainer = document.querySelector('#app-container');
@@ -9,7 +11,13 @@ const init = () => {
   }
   const root = createRoot(appContainer);
 
-  root.render(<App />);
+  root.render(
+    <RootLayout>
+      <Layout>
+        <Main />
+      </Layout>
+    </RootLayout>,
+  );
 };
 
 init();

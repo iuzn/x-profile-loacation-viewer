@@ -1,51 +1,40 @@
-# Extension Boilerplate
+# X Profile Country Viewer
 
-![Extension Boilerplate Logo](public/banner.png)
+<div align="center" style="margin-top: 8%; margin-bottom: 8%;">
+  <img src="public/banner.png" alt="X Profile Country Viewer Logo" />
+</div>
 
-A minimalist, type-safe browser extension boilerplate built with cutting-edge technologies for maximum productivity and simplicity.
+A Chrome extension that displays country flags next to user profiles on X (Twitter) based on their location information from their profile's "About" section.
 
 ## 🚀 Features
 
-- ⚡️ **Vite 7** - Lightning fast build tool with advanced HMR
-- 🔒 **TypeScript 5** - Full type safety with latest features
-- ⚛️ **React 19** - Latest React with modern hooks and concurrent features
-- 🎨 **TailwindCSS 3.4** - Utility-first CSS framework with custom design system
-- 🔄 **Advanced HMR** - Hot Module Replacement for all extension contexts
+- 🏳️ **Country Flags** - Automatically displays country flags next to user profiles
+- 📍 **Location Detection** - Extracts location information from X profile's About section
+- ⚡️ **Smart Caching** - 30-day cache system to minimize API requests
+- 🚦 **Rate Limiting** - Intelligent rate limit handling to avoid API restrictions
+- 🔄 **Dynamic Content** - Automatically processes new profiles as you scroll
+- 🎯 **SPA Support** - Works seamlessly with X's single-page application navigation
+- ⚛️ **React 19** - Modern React with latest features
+- 🔒 **TypeScript 5** - Full type safety
+- 🎨 **TailwindCSS 3.4** - Beautiful, responsive UI
 - 📦 **Manifest V3** - Modern Chrome extension standard
-- 🦊 **Firefox Support** - Cross-browser compatibility with dedicated builds
-- 🎯 **Dynamic SCSS Generation** - Automated Tailwind classes with dark mode support
-- 🎭 **Framer Motion** - Smooth animations and transitions
-- 🎨 **Iconsax React** - Beautiful icon library
-- 🔧 **WebExtension Polyfill** - Cross-browser API compatibility
-- 📜 **Sass Support** - Advanced CSS preprocessing
-- 🛠️ **Custom Build Scripts** - Automated zipping and deployment
 
-## 🎨 Dynamic SCSS Class Generation
+## 🎯 How It Works
 
-One of the standout features of this boilerplate is its intelligent SCSS system that dynamically generates TailwindCSS utility classes:
-
-### Key Features:
-
-- **Automatic Dark Mode Support** - Every color class automatically generates its dark mode counterpart
-- **Custom Color Palette** - Extension-specific color scheme with prefix system
-- **Smart Class Generation** - Background, text, border, outline, ring, and shadow utilities
-- **SCSS Variables** - Configurable extension ID and color schemes
-- **Performance Optimized** - Only generates used classes at build time
-
-### Example Usage:
-
-```scss
-// Automatically generates:
-// .bg-w-50, .bg-w-100, .bg-w-200, ... .dark:bg-neutral-950, .dark:bg-neutral-900, etc.
-// .text-w-50, .text-w-100, ... with dark mode variants
-// .border-w-50, .ring-w-50, .shadow-w-50, etc.
-```
-
-This system eliminates the need for manual dark mode classes and ensures consistent theming across your extension.
+1. **Profile Detection** - Automatically detects user profiles on X (Twitter) pages
+2. **Location Fetching** - Queries X's GraphQL API to get user location from their About section
+3. **Flag Display** - Shows country flag emoji next to the username based on location
+4. **Smart Caching** - Caches location data for 30 days to reduce API calls
+5. **Rate Limit Handling** - Respects API rate limits and queues requests intelligently
 
 ## 📦 Installation
 
 1. Clone the repository
+
+```bash
+git clone <repository-url>
+cd x-profile-country-viewer
+```
 
 2. Install dependencies
 
@@ -57,11 +46,17 @@ bun i
 npm install
 ```
 
-3. Start development server
+3. Build the extension
 
 ```bash
-bun dev
+bun build
 ```
+
+4. Load the extension:
+   - Open Chrome
+   - Navigate to `chrome://extensions`
+   - Enable "Developer mode"
+   - Click "Load unpacked" and select the `build` directory
 
 ## 🛠️ Development
 
@@ -70,8 +65,6 @@ bun dev
 - `bun dev` - Start development server with HMR
 - `bun build` - Build for production
 - `bun build:watch` - Build and watch for changes
-- `bun build:firefox` - Build for Firefox
-- `bun dev:firefox` - Start Firefox development server
 - `bun lint` - Run ESLint
 - `bun lint:fix` - Fix ESLint issues
 - `bun prettier` - Format code
@@ -86,11 +79,24 @@ bun dev
 │   ├── context/           # React contexts
 │   ├── hooks/             # Custom React hooks
 │   ├── lib/               # Core libraries and utilities
+│   │   ├── twitter/       # Twitter/X specific utilities
+│   │   │   ├── apiClient.ts        # Twitter API client with rate limiting
+│   │   │   ├── flagDisplay.ts      # Flag display and DOM manipulation
+│   │   │   ├── locationProcessor.ts # Location processing logic
+│   │   │   ├── pageScriptInjector.ts # Page script injection
+│   │   │   └── usernameExtractor.ts  # Username extraction utilities
+│   │   └── countryFlags.ts # Country flag mapping
 │   ├── pages/             # Extension entry points
 │   │   ├── background/    # Background script
-│   │   ├── content/       # Content scripts and styles
+│   │   ├── content/       # Content scripts
+│   │   │   ├── locationViewer.ts    # Main location viewer controller
+│   │   │   ├── pageScript.ts        # Page script (runs in page context)
+│   │   │   └── ui/                  # React UI components
 │   │   └── popup/         # Popup page
 │   ├── shared/            # Shared components and utilities
+│   │   └── storages/      # Storage utilities
+│   │       ├── locationCacheStorage.ts    # Location cache storage
+│   │       └── extensionEnabledStorage.ts # Extension enabled state
 │   ├── styles/            # Global styles and SCSS
 │   └── types/             # TypeScript type definitions
 ├── public/                # Static assets and icons
@@ -98,55 +104,25 @@ bun dev
 └── build/                 # Build output directory
 ```
 
-## 🛠️ Build & Zip Script
+## 🔧 Configuration
 
-This boilerplate includes a powerful `build.sh` script that automatically builds your extension and creates a versioned zip file:
+### Extension Toggle
 
-### Features
+You can enable/disable the extension from the popup. When disabled, all flags are removed from the page.
 
-- **Automatic Package Manager Detection** - Uses Bun if available, falls back to npm
-- **Version Extraction** - Pulls version from package.json automatically
-- **One-Command Build & Zip** - Build and package in a single step
-- **Timestamped Archives** - Creates uniquely named zip files
-- **Clean Build Process** - Removes old build artifacts
+### Cache Management
 
-### Usage
+- Location data is cached for 30 days
+- Expired entries are automatically cleaned up
+- Null locations (no location found) are cached with shorter TTL to allow retries
 
-```bash
-# Build and create versioned zip file automatically
-bash build.sh
-```
+### Rate Limiting
 
-This single command will:
+The extension automatically handles Twitter API rate limits:
 
-1. Detect and use the appropriate package manager (Bun or npm)
-2. Install dependencies if node_modules is missing
-3. Extract version from package.json
-4. Build the extension for production
-5. Create a timestamped zip file: `build-[version]-[date].zip`
-6. Clean up the build directory
-
-### Example Output
-
-```
-build-0.0.1-2025-01-16_143052.zip
-```
-
-### Requirements
-
-- `jq` for JSON parsing (`brew install jq`)
-- Zip utility (built-in on macOS/Linux)
-- Bun or npm
-
-### What Makes This Special
-
-Unlike other boilerplates, our build script:
-
-- ✅ **One-command deployment** - No manual zipping required
-- ✅ **Smart dependency management** - Auto-installs if needed
-- ✅ **Cross-platform compatibility** - Works on macOS, Linux, and Windows (WSL)
-- ✅ **Version-aware** - Uses your package.json version in filenames
-- ✅ **Clean output** - No leftover files after zipping
+- Queues requests when rate limited
+- Waits for rate limit reset before retrying
+- Limits concurrent requests to avoid hitting limits
 
 ## 🏗️ Building for Production
 
@@ -156,22 +132,27 @@ Unlike other boilerplates, our build script:
 bun build
 ```
 
-2. Load the extension:
-   - Open Chrome/Firefox
-   - Navigate to extensions page (`chrome://extensions` or `about:debugging`)
-   - Enable "Developer mode"
-   - Click "Load unpacked" and select the `build` directory
+2. Or use the build script:
 
-## 🔧 Configuration
+```bash
+bash build.sh
+```
 
-### Manifest Configuration
+This will create a versioned zip file ready for distribution.
 
-Modify `manifest.js` to customize extension settings:
+## 🔒 Privacy
 
-- Permissions
-- Icons
-- Content Scripts
-- Background Scripts
+- All data is stored locally in your browser
+- No data is sent to external servers (except X's API for location data)
+- Location data is only fetched when viewing profiles
+- Cache is stored locally and never shared
+
+## ⚠️ Limitations
+
+- Requires X (Twitter) account login to access profile data
+- Subject to X API rate limits
+- Location data depends on users filling their About section
+- Some countries may not have flag emoji support
 
 ## 🤝 Contributing
 
@@ -180,12 +161,6 @@ Modify `manifest.js` to customize extension settings:
 3. Commit changes (`git commit -m 'Add amazing feature'`)
 4. Push to branch (`git push origin feature/amazing-feature`)
 5. Open a Pull Request
-
-## ⚠️ Disclaimer
-
-This boilerplate is inspired by and references code from [Jonghakseo/chrome-extension-boilerplate-react-vite](https://github.com/Jonghakseo/chrome-extension-boilerplate-react-vite). While we've adapted and simplified the original template for our specific needs, we acknowledge that some concepts, configurations, and code structures are derived from this excellent open-source project.
-
-**Important**: This is not an official fork or derivative work. We've created our own implementation while learning from the original repository's architecture and best practices. All credit for the original innovative concepts goes to the original authors.
 
 ## 📝 License
 
@@ -201,12 +176,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - [TailwindCSS](https://tailwindcss.com/) - A utility-first CSS framework
 - [Chrome Extensions Documentation](https://developer.chrome.com/docs/extensions/)
 
-### Inspiration & Learning Resources
+### Inspiration
 
-- [Jonghakseo/chrome-extension-boilerplate-react-vite](https://github.com/Jonghakseo/chrome-extension-boilerplate-react-vite) - Original boilerplate that inspired this project
-- [Framer Motion](https://www.framer.com/motion/) - Production-ready motion library
-- [Iconsax](https://iconsax.io/) - Beautiful icon library
-
-### Special Thanks
-
-Special thanks to the original chrome-extension-boilerplate-react-vite project for pioneering modern extension development practices and providing excellent architectural patterns that we've adapted and simplified for this minimalist template.
+This project is built using the Extension Boilerplate template, which provides a solid foundation for Chrome extension development with modern tooling.
