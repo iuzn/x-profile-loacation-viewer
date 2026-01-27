@@ -1,6 +1,6 @@
 {
   "name": "extension-boilerplate",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "This is a boilerplate for building a browser extension with Vite, React, and TypeScript.",
   "scripts": {
     "build": "tsc --noEmit && vite build",
