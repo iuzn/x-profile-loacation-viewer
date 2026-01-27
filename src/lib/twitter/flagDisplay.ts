@@ -4,6 +4,7 @@
 
 import { getCountryFlag } from '@/lib/countryFlags';
 import { findHandleSection } from './usernameExtractor';
+import { GIVE_UP_STATUS } from './locationProcessor';
 
 /**
  * Create loading shimmer placeholder
@@ -142,21 +143,21 @@ export async function addFlagToUsername(
   }
 
   if (!location) {
-    (usernameElement as HTMLElement).dataset.flagAdded = 'failed';
+    (usernameElement as HTMLElement).dataset.flagAdded = GIVE_UP_STATUS;
     return false;
   }
 
   // Get flag emoji
   const flag = getCountryFlag(location);
   if (!flag) {
-    (usernameElement as HTMLElement).dataset.flagAdded = 'failed';
+    (usernameElement as HTMLElement).dataset.flagAdded = GIVE_UP_STATUS;
     return false;
   }
 
   // Find username link
   const usernameLink = findUsernameLink(usernameElement, screenName);
   if (!usernameLink) {
-    (usernameElement as HTMLElement).dataset.flagAdded = 'failed';
+    (usernameElement as HTMLElement).dataset.flagAdded = GIVE_UP_STATUS;
     return false;
   }
 
@@ -175,8 +176,9 @@ export async function addFlagToUsername(
   if (!containerForFlag) {
     // Fallback: closest wrapper around the username link or the element itself
     containerForFlag =
-      usernameLink.closest('[data-testid="UserName"], [data-testid="User-Name"]') ||
-      usernameElement;
+      usernameLink.closest(
+        '[data-testid="UserName"], [data-testid="User-Name"]',
+      ) || usernameElement;
   }
 
   // Create flag span
@@ -271,7 +273,7 @@ export async function addFlagToUsername(
     (usernameElement as HTMLElement).dataset.flagAdded = 'true';
     return true;
   } else {
-    (usernameElement as HTMLElement).dataset.flagAdded = 'failed';
+    (usernameElement as HTMLElement).dataset.flagAdded = GIVE_UP_STATUS;
     return false;
   }
 }

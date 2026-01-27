@@ -14,7 +14,7 @@ import { findHandleSection } from './usernameExtractor';
 import type { LocationProcessingMode } from '@/shared/storages/locationModeStorage';
 
 const processingUsernames = new Set<string>();
-const GIVE_UP_STATUS = 'giveup';
+export const GIVE_UP_STATUS = 'giveup';
 let processingMode: LocationProcessingMode = 'hover';
 
 export function setProcessingMode(mode: LocationProcessingMode) {
@@ -49,7 +49,7 @@ export async function processUsernameElement(
   // Check if already processing this username
   if (processingUsernames.has(screenName)) {
     // Wait a bit and check if flag was added by the other process
-    await new Promise(resolve => setTimeout(resolve, 500));
+    await new Promise((resolve) => setTimeout(resolve, 500));
     if ((container as HTMLElement).dataset.flagAdded === 'true') {
       return;
     }
@@ -135,7 +135,7 @@ export async function processUsernameElement(
     const waitingContainers = document.querySelectorAll(
       `[data-flag-added="waiting"]`,
     );
-    waitingContainers.forEach(waitingContainer => {
+    waitingContainers.forEach((waitingContainer) => {
       const waitingUsername = extractUsername(waitingContainer);
       if (waitingUsername === screenName) {
         // Try to add flag to this container too
@@ -175,11 +175,13 @@ export async function processUsernames(
     'article[data-testid="tweet"], [data-testid="tweet"], [role="link"][data-testid="tweet"], [data-testid="UserCell"], [data-testid="User-Names"], [data-testid="User-Name"]',
   );
   // Also include any link elements that look like username handles
-  const anchorHandles = document.querySelectorAll('a[href^="/"]:not([data-flag-added])');
+  const anchorHandles = document.querySelectorAll(
+    'a[href^="/"]:not([data-flag-added])',
+  );
   const viewportHeight = window.innerHeight || 0;
   const visibleContainers: Element[] = [];
 
-  allContainers.forEach(container => {
+  allContainers.forEach((container) => {
     const rect = container.getBoundingClientRect();
     const buffer = 150; // small buffer to include slightly off-screen items
     const inView = rect.top < viewportHeight + buffer && rect.bottom > -buffer;
@@ -189,7 +191,7 @@ export async function processUsernames(
   });
 
   // Add anchors that are visible and look like @handle
-  anchorHandles.forEach(anchor => {
+  anchorHandles.forEach((anchor) => {
     const rect = anchor.getBoundingClientRect();
     const buffer = 150;
     const inView = rect.top < viewportHeight + buffer && rect.bottom > -buffer;
@@ -208,7 +210,7 @@ export async function processUsernames(
 
   if (processingMode === 'hover') {
     // Bind hover listeners to visible containers; fetch on demand
-    visibleContainers.forEach(container => {
+    visibleContainers.forEach((container) => {
       const elem = container as HTMLElement;
       if (elem.dataset.flagHoverBound === 'true') return;
       elem.dataset.flagHoverBound = 'true';
@@ -223,7 +225,7 @@ export async function processUsernames(
     const screenName = extractUsername(container);
     if (screenName) {
       const status = (container as HTMLElement).dataset.flagAdded;
-      if (!status || status === 'failed' || status === 'waiting') {
+      if (!status || status === 'waiting') {
         // Process in parallel but limit concurrency (actual queue in apiClient)
         processUsernameElement(container, extensionEnabled).catch(() => {
           (container as HTMLElement).dataset.flagAdded = GIVE_UP_STATUS;

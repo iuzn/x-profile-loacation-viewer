@@ -15,7 +15,7 @@ export interface LocationCacheData {
 }
 
 export const CACHE_EXPIRY_DAYS = 30; // Cache for 30 days
-export const NULL_CACHE_TTL_MS = 6 * 60 * 60 * 1000; // Retry null results after 6 hours
+export const NULL_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // Retry null results after 24 hours
 
 const storage = createStorage<LocationCacheData>(
   'twitter_location_cache',
