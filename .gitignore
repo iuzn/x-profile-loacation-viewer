@@ -148,3 +148,4 @@ sketch
 /utils/reload/initReloadServer.js
 /utils/reload/injections/script.js
 /utils/reload/injections/view.js
+build-*.zip
